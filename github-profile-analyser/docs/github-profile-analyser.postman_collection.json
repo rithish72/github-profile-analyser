@@ -1,0 +1,281 @@
+{
+  "info": {
+    "_postman_id": "github-profile-analyser-v1",
+    "name": "GitHub Profile Analyser API",
+    "description": "Complete API collection for the GitHub Profile Analyser service.\n\nSet the `base_url` variable to your server URL (default: http://localhost:3000).\n\nWorkflow:\n1. POST /api/profiles/analyse/:username — analyse a profile\n2. GET /api/profiles — list all analysed profiles\n3. GET /api/profiles/:username — get single profile details",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "torvalds",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & Info",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health",
+            "description": "Check if the API is running"
+          }
+        },
+        {
+          "name": "API Info",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/",
+            "description": "Get API info and list of all endpoints"
+          }
+        },
+        {
+          "name": "GitHub Rate Limit Status",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/rate-limit",
+            "description": "Check remaining GitHub API requests and reset time"
+          }
+        },
+        {
+          "name": "Platform Statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/stats",
+            "description": "Get total profiles analysed, average score, top profiles, and grade distribution"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile Analysis",
+      "item": [
+        {
+          "name": "Analyse Profile (Linus Torvalds)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/profiles/analyse/torvalds",
+            "description": "Fetch and analyse Linus Torvalds' GitHub profile. Returns cached result if less than 1 hour old."
+          }
+        },
+        {
+          "name": "Analyse Profile (Custom Username)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/profiles/analyse/{{username}}",
+            "description": "Analyse any GitHub user. Set the `username` variable at the top."
+          }
+        },
+        {
+          "name": "Analyse Profile (Force Refresh)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/profiles/analyse/{{username}}?force_refresh=true",
+              "query": [
+                { "key": "force_refresh", "value": "true" }
+              ]
+            },
+            "description": "Bypass the cache and re-fetch fresh data from GitHub"
+          }
+        },
+        {
+          "name": "Analyse Profile (sindresorhus)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/profiles/analyse/sindresorhus",
+            "description": "Analyse sindresorhus — prolific open source developer"
+          }
+        },
+        {
+          "name": "Analyse Profile (Invalid Username)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/profiles/analyse/this-user-definitely-does-not-exist-xyz-404",
+            "description": "Test 404 handling for non-existent GitHub users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile Retrieval",
+      "item": [
+        {
+          "name": "List All Profiles",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/profiles",
+            "description": "Get paginated list of all analysed profiles"
+          }
+        },
+        {
+          "name": "List Profiles (Sorted by Stars)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/profiles?sort_by=total_stars&sort_order=DESC&limit=10",
+              "query": [
+                { "key": "sort_by", "value": "total_stars" },
+                { "key": "sort_order", "value": "DESC" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "Get top 10 profiles by total stars received"
+          }
+        },
+        {
+          "name": "List Profiles (Sorted by Score)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/profiles?sort_by=overall_score&sort_order=DESC&page=1&limit=5",
+              "query": [
+                { "key": "sort_by", "value": "overall_score" },
+                { "key": "sort_order", "value": "DESC" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "5" }
+              ]
+            },
+            "description": "Top 5 profiles by analysis score"
+          }
+        },
+        {
+          "name": "List Profiles (Search by Name/Location)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/profiles?search=finland",
+              "query": [
+                { "key": "search", "value": "finland" }
+              ]
+            },
+            "description": "Search profiles by username, name, or location"
+          }
+        },
+        {
+          "name": "List Profiles (Page 2)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/profiles?page=2&limit=10",
+              "query": [
+                { "key": "page", "value": "2" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "Paginated results — page 2"
+          }
+        },
+        {
+          "name": "Get Single Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/profiles/{{username}}",
+            "description": "Get the full analysis for a specific username (must be analysed first)"
+          }
+        },
+        {
+          "name": "Get Profile (Not Found)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/profiles/this-user-was-never-analysed",
+            "description": "Test 404 for a username not in our database"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile Sub-Resources",
+      "item": [
+        {
+          "name": "Get Top Repositories",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/profiles/{{username}}/repos",
+            "description": "Get top 10 repositories by star count for a profile"
+          }
+        },
+        {
+          "name": "Get Top Repositories (Custom Limit)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/profiles/{{username}}/repos?limit=5",
+              "query": [{ "key": "limit", "value": "5" }]
+            },
+            "description": "Get top 5 repositories"
+          }
+        },
+        {
+          "name": "Get Language Breakdown",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/profiles/{{username}}/languages",
+            "description": "Get programming language distribution for a profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile Management",
+      "item": [
+        {
+          "name": "Delete Profile",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/api/profiles/{{username}}",
+            "description": "Delete a profile and all its related data from the database (cascades)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests",
+      "item": [
+        {
+          "name": "Invalid Username (too long)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/profiles/analyse/this-username-is-way-too-long-for-github-to-allow",
+            "description": "Should return 400 validation error"
+          }
+        },
+        {
+          "name": "Invalid Username (special chars)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/profiles/analyse/invalid--username",
+            "description": "Should return 400 — consecutive hyphens not allowed"
+          }
+        },
+        {
+          "name": "Invalid sort_by param",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/profiles?sort_by=invalid_field",
+              "query": [{ "key": "sort_by", "value": "invalid_field" }]
+            },
+            "description": "Should return 400 validation error"
+          }
+        },
+        {
+          "name": "404 Route",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/nonexistent-route",
+            "description": "Should return 404 not found"
+          }
+        }
+      ]
+    }
+  ]
+}
